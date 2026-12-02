@@ -43,6 +43,8 @@ def site(url):
 
     if (
         h == 'ty.gl'
+        or h == 'trendyol.sa'
+        or h.endswith('.trendyol.sa')
         or h == 'trendyol.com'
         or h.endswith('.trendyol.com')
     ):
@@ -68,38 +70,6 @@ def iherb_link(url):
         urlencode({'rcode': 'LKG126'}),
         ''
     ))
-
-
-def verified_trendyol(url):
-
-    endpoint = os.getenv('T20_RESOLVER_URL')
-    token = os.getenv('T20_RESOLVER_TOKEN')
-
-    if not endpoint or not token:
-        raise ValueError(
-            'تكامل T20 غير مفعّل؛ لم يتم توليد رابط العمولة'
-        )
-
-    r = requests.post(
-        endpoint,
-        json={'source_url': url},
-        headers={'Authorization': 'Bearer ' + token},
-        timeout=180
-    )
-
-    r.raise_for_status()
-
-    d = r.json()
-
-    if (
-        d.get('verified') is not True
-        or d.get('source_url') != url
-        or not d.get('affiliate_url')
-        or site(d['affiliate_url']) != 'trendyol'
-    ):
-        raise ValueError('لم يتم التحقق من العمولة')
-
-    return d['affiliate_url']
 
 
 # ==========================================
@@ -228,7 +198,7 @@ def prepare(url):
 
     else:
 
-        link = verified_trendyol(url)
+        link = url
 
         d = trendyol(link)
 
@@ -248,6 +218,7 @@ def prepare(url):
     domains = (
         'images-iherb.com',
         'iherb.com',
+        'trendyol.sa',
         'trendyol.com',
         'trendyolcdn.com',
         'dsmcdn.com'
