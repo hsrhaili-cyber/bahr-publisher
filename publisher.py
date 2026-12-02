@@ -405,7 +405,7 @@ async def message(u, c):
             d['photo'],
             caption=caption(d),
             parse_mode='HTML',
-            reply_markup=keyboard(d)
+            reply_markup=keyboard(d,can_publish(u))
         )
 
         d['message_id'] = m.message_id
