@@ -310,32 +310,34 @@ def caption(d):
 # أزرار التحكم
 # ==========================================
 
-def keyboard(d):
+def keyboard(d, can_publish=False):
 
-    return InlineKeyboardMarkup([
-        [
-            InlineKeyboardButton(
-                '✏️ تعديل العنوان',
-                callback_data='edit:' + d['key']
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                '🚀 إرسال',
-                callback_data='send:' + d['key']
-            )
-        ]
-    ])
+    rows=[[InlineKeyboardButton('✏️ تعديل العنوان',callback_data='edit:'+d['key'])]]
+    if can_publish:
+        rows.append([InlineKeyboardButton('🚀 إرسال',callback_data='send:'+d['key'])])
+    return InlineKeyboardMarkup(rows)
 
+
+def role(u):
+    if not u.effective_user or not u.effective_chat or u.effective_chat.type!='private':
+        return None
+    uid=u.effective_user.id
+    if uid==OWNER:
+        return 'owner'
+    for name,key in [('admin','BAHR_ADMIN_IDS'),('user','BAHR_USER_IDS')]:
+        if str(uid) in {v.strip() for v in os.getenv(key,'').split(',')}:
+            return name
+    return None
 
 def allowed(u):
+    return role(u) is not None
 
-    return (
-        u.effective_user
-        and u.effective_user.id == OWNER
-        and u.effective_chat
-        and u.effective_chat.type == 'private'
-    )
+def can_publish(u):
+    return role(u) in ('owner','admin')
+
+async def myid(u,c):
+    if u.effective_chat and u.effective_chat.type=='private' and u.effective_user:
+        await u.message.reply_text('معرّف حسابك: '+str(u.effective_user.id))
 
 
 # ==========================================
@@ -345,10 +347,9 @@ def allowed(u):
 async def start(u, c):
 
     if allowed(u):
-
-        await u.message.reply_text(
-            'أرسل رابط المنتج من iHerb أو ترينديول.'
-        )
+        await u.message.reply_text('أرسل رابط المنتج من iHerb أو ترينديول.')
+    else:
+        await u.message.reply_text('الاستخدام يتطلب موافقة المالك. أرسل /myid لمعرفة معرّفك.')
 
 
 async def message(u, c):
@@ -373,7 +374,7 @@ async def message(u, c):
             message_id=d['message_id'],
             caption=caption(d),
             parse_mode='HTML',
-            reply_markup=keyboard(d)
+            reply_markup=keyboard(d,can_publish(u))
         )
 
         return
@@ -449,6 +450,9 @@ async def callback(u, c):
         return
 
     if action == 'send':
+        if not can_publish(u):
+            await q.message.reply_text('ليس لديك صلاحية النشر.')
+            return
 
         if d.get('sending'):
             return
@@ -495,9 +499,8 @@ if __name__ == '__main__':
         os.environ['BAHRTI_BOT_TOKEN']
     ).build()
 
-    app.add_handler(
-        CommandHandler('start', start)
-    )
+    app.add_handler(CommandHandler('start', start))
+    app.add_handler(CommandHandler('myid', myid))
 
     app.add_handler(
         MessageHandler(
