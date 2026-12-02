@@ -1,0 +1,5 @@
+This is an integration scaffold, not a complete standalone bot.
+Copy bot/iherb_engine.py and bot/trendyol_engine.py from the existing private repository branch manual-bot-iherb into a bot/ directory next to publisher.py. Check their dependencies before deployment.
+Railway variables: BAHRTI_BOT_TOKEN (already configured), BAHR_OWNER_ID (your numeric Telegram user ID). Never publish secrets to GitHub.
+T20_RESOLVER_URL and T20_RESOLVER_TOKEN are optional until a real authenticated T20 adapter is implemented. The adapter must accept POST {source_url} and return {source_url, affiliate_url, verified:true} only after checking ownership and product/collection identity. This endpoint is NOT implemented in this package. Trendyol fails closed without it.
+Deploy from a separate private GitHub repository to bahr-publisher using Dockerfile. Verify Railway charges before starting. Test iHerb first. Drafts are in memory and lost on restart; no durable deduplication. Brand and size appear only if supplied by engine. No live tests performed.
