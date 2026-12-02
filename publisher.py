@@ -347,7 +347,7 @@ async def myid(u,c):
 async def start(u, c):
 
     if allowed(u):
-        await u.message.reply_text('أرسل رابط المنتج من iHerb أو ترينديول.')
+        await u.message.reply_text('صلاحيتك: '+{'owner':'مالك','admin':'مشرف','user':'مستخدم'}[role(u)]+'\nأرسل رابط المنتج من iHerb أو ترينديول.')
     else:
         await u.message.reply_text('الاستخدام يتطلب موافقة المالك. أرسل /myid لمعرفة معرّفك.')
 
@@ -385,10 +385,19 @@ async def message(u, c):
 
     try:
 
-        d = await asyncio.to_thread(
-            prepare,
-            value
-        )
+        links = re.findall(r'https://[^\s<>]+', value)
+        supported = []
+        for link in links:
+            link = link.rstrip('.,;!?،؛؟)]}»')
+            try:
+                site(link)
+                if link not in supported:
+                    supported.append(link)
+            except ValueError:
+                continue
+        if len(supported) != 1:
+            raise ValueError('أرسل رابط منتج واحد من iHerb أو ترينديول')
+        d = await asyncio.to_thread(prepare, supported[0])
 
         d['key'] = secrets.token_hex(8)
 
