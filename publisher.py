@@ -267,7 +267,10 @@ def prepare(url):
 def caption(d):
 
     title = escape(str(d['title'])[:650])
-    price = escape(str(d['price']))
+    price_text = str(d['price']).strip()
+    if re.fullmatch(r'\d+\.\d+', price_text):
+        price_text = price_text.rstrip('0').rstrip('.')
+    price = escape(price_text)
 
     link = (
         f'🔗 <a href="{escape(d["url"], quote=True)}">'
@@ -280,7 +283,7 @@ def caption(d):
             f'🛍️ {title}\n\n'
             f'💰 بــ {price} ريال\n\n'
             f'{link}\n\n'
-            '🎟️ كود الخصم: BAHRSA\n\n'
+            '🎟️ كود الخصم: <code>BAHRSA</code>\n\n'
             '#وفر_فلوسك_مع_بحر_ترينديول'
         )
 
@@ -297,7 +300,7 @@ def caption(d):
         f'🛍️ {title}\n'
         f'{fields}\n\n'
         f'💰 السعر: {price} ريال\n\n'
-        '🎟️ كود الخصم: LKG126\n\n'
+        '🎟️ كود الخصم: <code>LKG126</code>\n\n'
         f'{link}\n\n'
         '#وفر_فلوسك_مع_بحر_ايهيرب'
     )
